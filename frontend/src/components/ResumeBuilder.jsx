@@ -5,11 +5,12 @@ import AnalyticsPanel from './AnalyticsPanel'
 import ResumePreview from './ResumePreview'
 
 const ResumeBuilder = () => {
-  const { register, handleSubmit, watch, setValue, getValues } = useForm()
+  const { register, handleSubmit, watch, formState: { errors }, setValue, getValues } = useForm()
   const [previewData, setPreviewData] = useState({})
   const [analytics, setAnalytics] = useState({})
   const [lastEdited, setLastEdited] = useState('')
   const [warnings, setWarnings] = useState([])
+  const [loading, setLoading] = useState(false)
 
   const skills = watch('skills') || []
 
@@ -22,11 +23,40 @@ const ResumeBuilder = () => {
   }, [])
 
   const onSubmit = async (data) => {
+    setLoading(true);
     try {
-      const res = await axios.post('http://localhost:5000/api/resumes', data)
-      console.log('Resume saved:', res.data.resumeId)
+      const saveRes = await axios.post('http://localhost:5000/api/resumes', data);
+      const resumeId = saveRes.data.resumeId;
+      console.log('Resume saved:', resumeId);
+
+      // Generate & download PDF - backend now sends direct PDF blob
+      const pdfRes = await fetch(`http://localhost:5000/api/pdf/${resumeId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      if (!pdfRes.ok) {
+        const errorData = await pdfRes.json();
+        throw new Error(errorData.error || 'PDF generation failed');
+      }
+
+      const pdfBlob = await pdfRes.blob();
+      const url = window.URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${resumeId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      alert(`✅ Resume saved and PDF downloaded! Resume ID: ${resumeId}\n📄 Password: ${saveRes.data.userData.personal.name}-${saveRes.data.userData.personal.dob}`);
     } catch (err) {
-      console.error(err)
+      console.error('Error:', err);
+      alert('❌ Error: ' + (err.message || err.response?.data?.error || 'Unknown error'));
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -60,17 +90,23 @@ const ResumeBuilder = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Personal Info */}
           <div>
-            <label className="block text-sm font-medium mb-2">Full Name</label>
-            <input {...register('personal.name')} className="w-full p-3 border rounded-lg" />
+<label className="block text-sm font-medium mb-2">Full Name <span className="text-red-500">*</span></label>
+            <input 
+              {...register('personal.name', { required: 'Name is required' })} 
+              className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" 
+            />
+{errors.personal?.name && (
+              <p className="mt-1 text-sm text-red-500">{errors.personal.name.message}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label>Email</label>
+              <label className="block text-sm font-medium mb-2">Email</label>
               <input type="email" {...register('personal.email')} className="w-full p-3 border rounded-lg" />
             </div>
             <div>
-              <label>Phone</label>
+              <label className="block text-sm font-medium mb-2">Phone</label>
               <input {...register('personal.phone')} className="w-full p-3 border rounded-lg" />
             </div>
           </div>
@@ -110,9 +146,19 @@ const ResumeBuilder = () => {
             )}
           </div>
 
-          <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700">
-            Save Resume & Generate PDF
+            <button 
+            type="submit" 
+            disabled={loading || !watch('personal.name')?.trim()}
+            className={`w-full py-3 rounded-xl font-semibold text-white transition-all duration-200 ${
+              loading || !watch('personal.name')?.trim()
+                ? 'bg-gray-400 cursor-not-allowed' 
+                : 'bg-blue-600 hover:bg-blue-700'
+            }`}
+            title={!watch('personal.name')?.trim() ? 'Please enter your name first' : ''}
+          >
+            {loading ? 'Generating PDF...' : 'Save Resume & Generate PDF'}
           </button>
+
         </form>
       </div>
 
@@ -126,4 +172,3 @@ const ResumeBuilder = () => {
 }
 
 export default ResumeBuilder
-

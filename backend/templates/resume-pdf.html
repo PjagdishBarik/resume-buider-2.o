@@ -1,18 +1,88 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Resume</title>
+  <title>Professional Resume</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.4; }
-    .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
-    .name { font-size: 36px; font-weight: bold; margin: 0; }
-    .contact { font-size: 14px; color: #666; }
-    .section { margin-bottom: 30px; }
-    .section-title { font-size: 24px; font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 15px; }
-    .skill-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .skill { background: #e3f2fd; padding: 4px 8px; border-radius: 4px; font-size: 14px; }
-    @media print { body { margin: 0; } }
-    @page { margin: 1in; size: A4; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Georgia', serif; 
+      font-size: 11pt; 
+      line-height: 1.4; 
+      color: #333;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 30px;
+    }
+    .header { 
+      text-align: center; 
+      border-bottom: 3px solid #1a365d; 
+      padding-bottom: 20px; 
+      margin-bottom: 30px; 
+    }
+    .name { 
+      font-size: 28pt; 
+      font-weight: bold; 
+      color: #1a365d;
+      margin-bottom: 5px;
+    }
+    .contact { 
+      font-size: 10pt; 
+      color: #666; 
+      font-style: italic;
+    }
+    .section { 
+      margin-bottom: 25px; 
+    }
+    .section-title { 
+      font-size: 16pt; 
+      font-weight: bold; 
+      color: #1a365d;
+      border-bottom: 2px solid #e2e8f0; 
+      padding-bottom: 8px; 
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .skill-list { 
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 8px; 
+    }
+    .skill { 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+      color: white; 
+      padding: 4px 12px; 
+      border-radius: 20px; 
+      font-size: 9pt; 
+      font-weight: 500;
+    }
+    .experience-item, .education-item {
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .experience-item:last-child, .education-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    .job-title { 
+      font-weight: bold; 
+      font-size: 11pt;
+      color: #2d3748;
+    }
+    .company-duration { 
+      color: #718096; 
+      font-size: 10pt;
+      margin-bottom: 4px;
+    }
+    @media print { 
+      body { margin: 0; padding: 30px 20px; }
+      .skill { background: #667eea !important; }
+    }
+    @page { 
+      margin: 0.75in 0.5in;
+      size: A4;
+    }
   </style>
 </head>
 <body>
@@ -21,26 +91,30 @@
     <p class="contact">{{email}} | {{phone}}</p>
   </div>
 
+  <!-- Skills Section -->
   <div class="section">
     <h2 class="section-title">Skills</h2>
     <div class="skill-list">
-      {{#skills}}
-      <span class="skill">{{this}}</span>
-      {{/skills}}
+      {{skills}}
     </div>
   </div>
 
+  <!-- Experience Section -->
   <div class="section">
-    <h2 class="section-title">Experience</h2>
-    {{#experience}}
-    <div>
-      <h3>{{title}} - {{company}}</h3>
-      <p>{{duration}}</p>
-    </div>
-    {{/experience}}
+    <h2 class="section-title">Professional Experience</h2>
+    {{experience}}
   </div>
 
-  <!-- More sections... -->
+  <!-- Education Section -->
+  <div class="section">
+    <h2 class="section-title">Education</h2>
+    {{education}}
+  </div>
+
+  <!-- Summary Section (placeholder) -->
+  <div class="section">
+    <h2 class="section-title">Professional Summary</h2>
+    <p>Dynamic professional with strong technical skills and proven track record. Skilled in modern web technologies and collaborative team environments.</p>
+  </div>
 </body>
 </html>
-
